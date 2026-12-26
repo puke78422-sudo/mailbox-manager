@@ -20,7 +20,10 @@ from backend.ck_login import run_ck_login  # noqa: E402
 from backend.codes import extract_code  # noqa: E402
 from backend.db import Database  # noqa: E402
 from backend.mail163 import fetch_inbox_163, smtp_send_163  # noqa: E402
-from backend.ms_mail import graph_fetch_inbox, graph_send_mail, refresh_access_token  # noqa: E402
+from backend.ms_mail import (  # noqa: E402
+    graph_fetch_inbox, graph_send_mail, outlook_rest_fetch_inbox,
+    outlook_rest_send_mail, refresh_access_token,
+)
 
 OUTLOOK_SUFFIXES = ("outlook.com", "hotmail.com", "live.com", "msn.com", "live.cn", "outlook.com.tw")
 CN163_SUFFIXES = ("163.com", "126.com", "yeah.net")
@@ -164,7 +167,10 @@ class Api:
                 token = acc.get("access_token", "") if acc else ""
             if not token:
                 return {"ok": False, "msg": "无access_token"}
+            # 双通道：Graph（CK 登录的 token）失败时回退 Outlook REST（卖家 token 的授权域）
             res = graph_fetch_inbox(token)
+            if not res.get("ok"):
+                res = outlook_rest_fetch_inbox(token)
         else:
             pwd = acc.get("password", "") or acc.get("ck", "")
             if not pwd:
@@ -247,6 +253,8 @@ class Api:
             if not token:
                 return {"ok": False, "msg": "无可用token（先刷新Token或CK登录）"}
             res = graph_send_mail(token, to, subject, body)
+            if not res.get("ok"):
+                res = outlook_rest_send_mail(token, to, subject, body)
         else:
             pwd = acc.get("password", "") or acc.get("ck", "")
             if not pwd:
