@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>邮箱管家</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">📮 邮箱管家</div>
+    <nav>
+      <button class="nav-item active" data-view="accounts">账号管理</button>
+      <button class="nav-item" data-view="logs">收信记录</button>
+    </nav>
+    <div class="sidebar-foot">本地运行 · 数据加密存储</div>
+  </aside>
+
+  <main class="main">
+    <header class="toolbar" id="view-accounts-bar">
+      <div class="toolbar-left">
+        <button class="btn primary" id="btn-import">＋ 添加账号</button>
+        <button class="btn" id="btn-refresh-tokens">批量刷新Token</button>
+        <button class="btn" id="btn-fetch">批量收信</button>
+        <button class="btn" id="btn-send">发信</button>
+        <button class="btn ghost" id="btn-export">导出CSV</button>
+      </div>
+      <div class="toolbar-right"><span id="stat-total" class="stat"></span></div>
+    </header>
+    <header class="toolbar" id="view-logs-bar" hidden>
+      <div class="toolbar-left">
+        <button class="btn ghost" id="btn-logs-reload">刷新记录</button>
+      </div>
+      <div class="toolbar-right"><span class="stat">最近 100 条</span></div>
+    </header>
+
+    <div class="progress-wrap" id="progress-wrap" hidden>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text"></div>
+    </div>
+
+    <!-- 账号视图 -->
+    <section class="table-card" id="view-accounts">
+      <table>
+        <thead><tr>
+          <th style="width:36px"><input type="checkbox" id="sel-all"></th>
+          <th>邮箱</th><th>类型</th><th>状态</th><th>验证码</th><th>最近收信</th><th style="width:250px">操作</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>还没有账号，点击「＋ 添加账号」导入</div>
+    </section>
+
+    <!-- 收信记录视图 -->
+    <section class="table-card" id="view-logs" hidden>
+      <table>
+        <thead><tr>
+          <th>邮箱</th><th>主题</th><th>发件人</th><th>时间</th><th>验证码</th><th>摘要</th>
+        </tr></thead>
+        <tbody id="logs-tbody"></tbody>
+      </table>
+      <div class="empty" id="logs-empty" hidden>暂无收信记录，先去「账号管理」批量收信</div>
+    </section>
+  </main>
+</div>
+
+<dialog id="import-modal">
+  <h3>添加账号</h3>
+  <p class="hint">每行一个账号：<br>
+    Outlook：<code>邮箱----密码|CK|refresh_token</code>（密码可留空：<code>邮箱----|CK|{{SECRET_1k38zvu3}}</code>）<br>
+    163 / 126：<code>邮箱----授权码</code>（需在邮箱设置开启 IMAP 并生成授权码）</p>
+  <textarea id="import-text" rows="8" spellcheck="false"
+    placeholder="user@outlook.com----pass|CK|{{SECRET_1k38zvu3}}&#10;user@163.com----授权码"></textarea>
+  <div class="row">
+    <label>类型</label>
+    <select id="import-type">
+      <option value="auto">自动识别</option>
+      <option value="outlook">Outlook / Hotmail</option>
+      <option value="163">163 / 126</option>
+    </select>
+  </div>
+  <div class="modal-foot">
+    <button class="btn ghost" id="import-cancel">取消</button>
+    <button class="btn primary" id="import-ok">导入</button>
+  </div>
+</dialog>
+
+<dialog id="send-modal">
+  <h3>发信</h3>
+  <p class="hint" id="send-hint"></p>
+  <div class="row"><label style="width:56px">收件人</label><input id="send-to" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px" placeholder="收件人邮箱"></div>
+  <div class="row"><label style="width:56px">主题</label><input id="send-subject" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px" placeholder="邮件主题"></div>
+  <div class="row" style="align-items:flex-start"><label style="width:56px;margin-top:8px">正文</label><textarea id="send-body" rows="6" style="flex:1" placeholder="邮件正文" spellcheck="false"></textarea></div>
+  <div class="modal-foot">
+    <button class="btn ghost" id="send-cancel">取消</button>
+    <button class="btn primary" id="send-ok">发送</button>
+  </div>
+</dialog>
+
+<div id="ctx-menu" hidden>
+  <button data-ctx="paste">粘贴</button>
+  <button data-ctx="paste-replace">粘贴并替换全部</button>
+  <button data-ctx="selectall">全选</button>
+</div>
+
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>
